@@ -101,7 +101,9 @@ def test_flow_errors_are_grouped_by_flow():
             },
         ],
     }
-    assert result["failed_interviews"]["interviews"][0]["current_element"] == "Send_Reminder_Email"
+    interview = result["failed_interviews"]["interviews"][0]
+    assert interview["current_element"] == "Send_Reminder_Email"
+    assert interview["error"].startswith("An error occurred at element Send_Reminder_Email")
 
 
 def test_unavailable_flow_interview_log_does_not_fail_the_check():

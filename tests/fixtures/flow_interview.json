@@ -11,6 +11,7 @@
       "InterviewLabel": "Quote Approval Reminder 11/20/2026 2:14 PM",
       "CurrentElement": "Send_Reminder_Email",
       "InterviewStatus": "Error",
+      "Error": "An error occurred at element Send_Reminder_Email (FlowActionCall).\nINVALID_EMAIL_ADDRESS, Email address is invalid: null: [toAddresses, null]",
       "CreatedDate": "2026-11-20T22:14:09.000+0000"
     }
   ]

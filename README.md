@@ -80,7 +80,8 @@ access. What I'd expect it to need:
 - **Field-level security.** Fields the user can't read don't appear in describe at all, so
   they are silently not checked. Run as a user who can read every field you care about.
 - **Flow usage data.** `FlowInterviewLog` only has rows if "Collect flow usage data" is turned on
-  in Process Automation Settings.
+  in Process Automation Settings. Without View All Data, the user only sees logs for flows they
+  ran themselves.
 
 I'd use a dedicated audit user: a profile cloned from Read Only, plus API Enabled, View Setup
 and Configuration and View All Data, and no Modify All Data. That user will show up under View
@@ -179,7 +180,7 @@ All queries are module-level constants in [`src/sf_org_health/checks.py`](src/sf
 | `DEACTIVATED_USERS_QUERY` | count of inactive Standard users |
 | `LICENSES_QUERY` | `UserLicense` seats used and total |
 | `FLOW_ERROR_LOG_QUERY` | `FlowInterviewLog` rows with `InterviewStatus = 'Error'` |
-| `FAILED_INTERVIEWS_QUERY` | `FlowInterview` rows with `InterviewStatus = 'Error'` |
+| `FAILED_INTERVIEWS_QUERY` | `FlowInterview` rows with `InterviewStatus = 'Error'`, with the `Error` detail |
 | `PERMISSION_ASSIGNMENTS_QUERY` | `PermissionSetAssignment` rows granting any of `HIGH_RISK_PERMISSIONS` |
 | `VALIDATION_RULES_QUERY` | Tooling API, `SELECT EntityDefinition.QualifiedApiName, Active FROM ValidationRule` |
 
@@ -219,10 +220,13 @@ profiles, permission sets and permission set groups.
 
 - Flow fault emails and the Paused and Failed Flow Interviews page in Setup are not fully exposed
   through the API. This reports what is queryable:
-  - `FlowInterviewLog` error rows from the last `--flow-days` days, grouped by flow. These exist
-    only if flow usage data collection is on. "No errors logged" can mean either no errors or
-    collection is off; "not available" means the org returned `INVALID_TYPE`.
-  - `FlowInterview` records in Error status that are still in the org.
+  - `FlowInterviewLog` error rows for interviews started in the last `--flow-days` days, grouped
+    by flow. These exist only if flow usage data collection is on. "No errors logged" can mean
+    either no errors or collection is off; "not available" means the org returned `INVALID_TYPE`.
+  - `FlowInterview` records in Error status that are still in the org, with the fault message
+    (HTML and JSON only).
+- `FlowInterviewLog` covers screen flows only. Record-triggered and autolaunched flow failures
+  show up only as `FlowInterview` records (if the failed interview was kept) or in fault emails.
 
 **Permissions**
 
@@ -241,10 +245,9 @@ The tests run against recorded-style fixtures, not a real org. These are the ass
 least sure of:
 
 - `Profile.UserLicense.Name` as a relationship path from `User`.
-- `FlowInterviewLog`: the `InterviewStatus = 'Error'` value, filtering on `CreatedDate`, and
-  whether an org without usage collection returns `INVALID_TYPE` or just no rows.
-- `FlowInterview`: that `InterviewStatus = 'Error'` is a valid filter value, and which errored
-  interviews are still kept as records.
+- `FlowInterviewLog`: whether an org without usage collection returns `INVALID_TYPE` or just no
+  rows.
+- `FlowInterview`: which errored interviews are kept as records.
 - `PermissionSet.Type = 'Group'` for permission set group assignments, and what `Label` holds
   for the aggregate permission set behind a group (it may not be the group's own label).
 - The Tooling API accepting `ValidationRule` with `EntityDefinition.QualifiedApiName` and no

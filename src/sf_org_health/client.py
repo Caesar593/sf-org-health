@@ -8,7 +8,6 @@ class SalesforceError(Exception):
         super().__init__(f"{error_code}: {message}")
         self.status = status
         self.error_code = error_code
-        self.message = message
 
 
 class SalesforceClient:

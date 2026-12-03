@@ -198,8 +198,8 @@ def _error(message):
     return f'<p class="error">Error: {escape(message)}</p>'
 
 
-def _p(text, cls="note"):
-    return f'<p class="{cls}">{escape(text)}</p>'
+def _p(text):
+    return f'<p class="note">{escape(text)}</p>'
 
 
 def _table(headers, rows):
@@ -292,10 +292,11 @@ def _html_flows(section):
         out.append(_p("Not available in this org (INVALID_TYPE)."))
     else:
         rows = [
-            [i["label"], i["current_element"], _when(i["created"]), i["id"]]
+            [i["label"], i["current_element"], i["error"], _when(i["created"]), i["id"]]
             for i in failed["interviews"]
         ]
-        out.append(_table(["Interview", "Current element", "Created (UTC)", "Id"], rows))
+        headers = ["Interview", "Current element", "Error", "Created (UTC)", "Id"]
+        out.append(_table(headers, rows))
     return "\n".join(out)
 
 

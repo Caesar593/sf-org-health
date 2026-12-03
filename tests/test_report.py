@@ -17,6 +17,20 @@ def test_html_escapes_salesforce_data():
     assert "Promo Code &lt;script&gt;alert(1)&lt;/script&gt;" in html
 
 
+def test_html_shows_and_escapes_flow_interview_errors():
+    def fault_with_markup(request):
+        if "FROM FlowInterview " in request.url.params.get("q", ""):
+            body = fake_org.load("flow_interview.json")
+            body["records"][0]["Error"] = "Invalid value <none> & no recipient"
+            return httpx.Response(200, json=body)
+
+    html = report.render_html(fake_org.scan_report())
+    assert "INVALID_EMAIL_ADDRESS, Email address is invalid" in html
+
+    html = report.render_html(fake_org.scan_report(fault_with_markup))
+    assert "<td>Invalid value &lt;none&gt; &amp; no recipient</td>" in html
+
+
 def test_html_is_self_contained_and_has_every_section():
     html = report.render_html(fake_org.scan_report())
 

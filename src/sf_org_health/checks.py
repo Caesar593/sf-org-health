@@ -20,10 +20,10 @@ LICENSES_QUERY = "SELECT Name, TotalLicenses, UsedLicenses FROM UserLicense WHER
 
 FLOW_ERROR_LOG_QUERY = (
     "SELECT FlowDeveloperName, FlowVersionNumber, InterviewStartTimestamp FROM FlowInterviewLog "
-    "WHERE InterviewStatus = 'Error' AND CreatedDate = LAST_N_DAYS:{days}"
+    "WHERE InterviewStatus = 'Error' AND InterviewStartTimestamp = LAST_N_DAYS:{days}"
 )
 FAILED_INTERVIEWS_QUERY = (
-    "SELECT Id, InterviewLabel, CurrentElement, InterviewStatus, CreatedDate "
+    "SELECT Id, InterviewLabel, CurrentElement, InterviewStatus, Error, CreatedDate "
     "FROM FlowInterview WHERE InterviewStatus = 'Error'"
 )
 
@@ -165,6 +165,7 @@ def flow_errors(client: SalesforceClient, flow_days: int) -> dict:
                     "id": rec["Id"],
                     "label": rec["InterviewLabel"],
                     "current_element": rec["CurrentElement"],
+                    "error": rec["Error"],
                     "created": rec["CreatedDate"],
                 }
                 for rec in interviews or []
