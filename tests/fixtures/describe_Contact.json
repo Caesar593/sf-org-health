@@ -1,0 +1,44 @@
+{
+  "name": "Contact",
+  "label": "Contact",
+  "custom": false,
+  "queryable": true,
+  "fields": [
+    {
+      "name": "Id",
+      "label": "Record ID",
+      "type": "id",
+      "custom": false,
+      "calculated": false,
+      "filterable": true,
+      "nillable": false
+    },
+    {
+      "name": "Name",
+      "label": "Name",
+      "type": "string",
+      "custom": false,
+      "calculated": false,
+      "filterable": true,
+      "nillable": true
+    },
+    {
+      "name": "Preferred_Contact_Method__c",
+      "label": "Preferred Contact Method",
+      "type": "picklist",
+      "custom": true,
+      "calculated": false,
+      "filterable": true,
+      "nillable": true
+    },
+    {
+      "name": "Do_Not_Mail__c",
+      "label": "Do Not Mail",
+      "type": "boolean",
+      "custom": true,
+      "calculated": false,
+      "filterable": true,
+      "nillable": true
+    }
+  ]
+}

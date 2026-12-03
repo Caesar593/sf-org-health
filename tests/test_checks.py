@@ -1,0 +1,58 @@
+import fake_org
+from sf_org_health import checks
+
+
+def by_name(rows, key="name"):
+    return {row[key]: row for row in rows}
+
+
+def test_field_population_reports_unused_skipped_and_errored_fields():
+    result = checks.field_population(fake_org.client(), ["Account", "Opportunity"])
+    account, opportunity = result["objects"]
+
+    assert account["record_count"] == 1240
+    fields = by_name(account["fields"])
+    assert {n for n, f in fields.items() if f["status"] == "unused"} == {
+        "Fax_Opt_Out_Date__c",
+        "Legacy_ERP_Id__c",
+    }
+    assert fields["Account_Notes__c"]["status"] == "skipped"
+    assert fields["Account_Notes__c"]["detail"] == "not filterable"
+    assert fields["Region__c"]["percent"] == 95.2
+    assert "Days_Since_Last_Order__c" not in fields  # formula
+    assert "Name" not in fields  # standard
+
+    ship_via = by_name(opportunity["fields"])["Ship_Via__c"]
+    assert ship_via["status"] == "error"
+    assert ship_via["detail"].startswith("QUERY_TIMEOUT")
+    assert by_name(opportunity["fields"])["Old_Promo_Code__c"]["status"] == "unused"
+
+
+def test_checkbox_counts_checked_records_and_other_types_count_non_null():
+    queries = []
+
+    def record(request):
+        if "q" in request.url.params:
+            queries.append(request.url.params["q"])
+
+    checks.field_population(fake_org.client(record), ["Opportunity"])
+
+    assert "SELECT COUNT() FROM Opportunity WHERE Expedite__c = true" in queries
+    assert "SELECT COUNT() FROM Opportunity WHERE Competitor__c != null" in queries
+    assert not any("Margin_Pct__c" in q for q in queries)
+
+
+def test_object_with_no_records_is_not_reported_as_unused():
+    (case,) = checks.field_population(fake_org.client(), ["Case"])["objects"]
+    assert case == {"object": "Case", "record_count": 0, "fields": []}
+
+
+def test_missing_object_records_error_and_later_objects_still_run():
+    result = checks.field_population(fake_org.client(), ["Invoice__c", "Lead"])
+    missing, lead = result["objects"]
+
+    assert missing == {
+        "object": "Invoice__c",
+        "error": "NOT_FOUND: The requested resource does not exist",
+    }
+    assert lead["fields"][0]["populated"] == 640

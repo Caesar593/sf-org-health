@@ -1,0 +1,35 @@
+{
+  "name": "Case",
+  "label": "Case",
+  "custom": false,
+  "queryable": true,
+  "fields": [
+    {
+      "name": "Id",
+      "label": "Record ID",
+      "type": "id",
+      "custom": false,
+      "calculated": false,
+      "filterable": true,
+      "nillable": false
+    },
+    {
+      "name": "Name",
+      "label": "Name",
+      "type": "string",
+      "custom": false,
+      "calculated": false,
+      "filterable": true,
+      "nillable": true
+    },
+    {
+      "name": "Escalation_Reason__c",
+      "label": "Escalation Reason",
+      "type": "picklist",
+      "custom": true,
+      "calculated": false,
+      "filterable": true,
+      "nillable": true
+    }
+  ]
+}

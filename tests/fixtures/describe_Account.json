@@ -1,0 +1,89 @@
+{
+  "name": "Account",
+  "label": "Account",
+  "custom": false,
+  "queryable": true,
+  "fields": [
+    {
+      "name": "Id",
+      "label": "Record ID",
+      "type": "id",
+      "custom": false,
+      "calculated": false,
+      "filterable": true,
+      "nillable": false
+    },
+    {
+      "name": "Name",
+      "label": "Name",
+      "type": "string",
+      "custom": false,
+      "calculated": false,
+      "filterable": true,
+      "nillable": true
+    },
+    {
+      "name": "Region__c",
+      "label": "Region",
+      "type": "picklist",
+      "custom": true,
+      "calculated": false,
+      "filterable": true,
+      "nillable": true
+    },
+    {
+      "name": "Legacy_ERP_Id__c",
+      "label": "Legacy ERP Id",
+      "type": "string",
+      "custom": true,
+      "calculated": false,
+      "filterable": true,
+      "nillable": true
+    },
+    {
+      "name": "Credit_Hold__c",
+      "label": "Credit Hold",
+      "type": "boolean",
+      "custom": true,
+      "calculated": false,
+      "filterable": true,
+      "nillable": true
+    },
+    {
+      "name": "Fax_Opt_Out_Date__c",
+      "label": "Fax Opt-Out Date",
+      "type": "date",
+      "custom": true,
+      "calculated": false,
+      "filterable": true,
+      "nillable": true
+    },
+    {
+      "name": "Account_Notes__c",
+      "label": "Account Notes",
+      "type": "textarea",
+      "custom": true,
+      "calculated": false,
+      "filterable": false,
+      "nillable": true
+    },
+    {
+      "name": "Days_Since_Last_Order__c",
+      "label": "Days Since Last Order",
+      "type": "double",
+      "custom": true,
+      "calculated": true,
+      "filterable": true,
+      "nillable": true
+    },
+    {
+      "name": "Open_Opportunity_Count__c",
+      "label": "Open Opportunity Count",
+      "type": "double",
+      "custom": true,
+      "calculated": true,
+      "filterable": true,
+      "nillable": true
+    }
+  ]
+}

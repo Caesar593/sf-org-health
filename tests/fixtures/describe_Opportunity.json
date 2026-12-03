@@ -1,0 +1,71 @@
+{
+  "name": "Opportunity",
+  "label": "Opportunity",
+  "custom": false,
+  "queryable": true,
+  "fields": [
+    {
+      "name": "Id",
+      "label": "Record ID",
+      "type": "id",
+      "custom": false,
+      "calculated": false,
+      "filterable": true,
+      "nillable": false
+    },
+    {
+      "name": "Name",
+      "label": "Name",
+      "type": "string",
+      "custom": false,
+      "calculated": false,
+      "filterable": true,
+      "nillable": true
+    },
+    {
+      "name": "Competitor__c",
+      "label": "Competitor",
+      "type": "picklist",
+      "custom": true,
+      "calculated": false,
+      "filterable": true,
+      "nillable": true
+    },
+    {
+      "name": "Old_Promo_Code__c",
+      "label": "Promo Code <script>alert(1)</script>",
+      "type": "string",
+      "custom": true,
+      "calculated": false,
+      "filterable": true,
+      "nillable": true
+    },
+    {
+      "name": "Ship_Via__c",
+      "label": "Ship Via",
+      "type": "picklist",
+      "custom": true,
+      "calculated": false,
+      "filterable": true,
+      "nillable": true
+    },
+    {
+      "name": "Expedite__c",
+      "label": "Expedite",
+      "type": "boolean",
+      "custom": true,
+      "calculated": false,
+      "filterable": true,
+      "nillable": true
+    },
+    {
+      "name": "Margin_Pct__c",
+      "label": "Margin %",
+      "type": "percent",
+      "custom": true,
+      "calculated": true,
+      "filterable": true,
+      "nillable": true
+    }
+  ]
+}

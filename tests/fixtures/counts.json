@@ -1,0 +1,26 @@
+{
+  "SELECT COUNT() FROM Account": 1240,
+  "SELECT COUNT() FROM Account WHERE Credit_Hold__c = true": 37,
+  "SELECT COUNT() FROM Account WHERE Fax_Opt_Out_Date__c != null": 0,
+  "SELECT COUNT() FROM Account WHERE Legacy_ERP_Id__c != null": 0,
+  "SELECT COUNT() FROM Account WHERE Region__c != null": 1180,
+  "SELECT COUNT() FROM Contact": 5820,
+  "SELECT COUNT() FROM Contact WHERE Do_Not_Mail__c = true": 311,
+  "SELECT COUNT() FROM Contact WHERE Preferred_Contact_Method__c != null": 2104,
+  "SELECT COUNT() FROM Opportunity": 3410,
+  "SELECT COUNT() FROM Opportunity WHERE Competitor__c != null": 812,
+  "SELECT COUNT() FROM Opportunity WHERE Expedite__c = true": 45,
+  "SELECT COUNT() FROM Opportunity WHERE Old_Promo_Code__c != null": 0,
+  "SELECT COUNT() FROM Opportunity WHERE Ship_Via__c != null": {
+    "status": 400,
+    "body": [
+      {
+        "message": "Your query request was running for too long.",
+        "errorCode": "QUERY_TIMEOUT"
+      }
+    ]
+  },
+  "SELECT COUNT() FROM Case": 0,
+  "SELECT COUNT() FROM Lead": 912,
+  "SELECT COUNT() FROM Lead WHERE Lead_Source_Detail__c != null": 640
+}
