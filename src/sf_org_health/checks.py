@@ -3,6 +3,7 @@
 from datetime import datetime, timedelta
 
 from .client import SalesforceClient, SalesforceError
+from .config import Config
 
 TOTAL_COUNT_QUERY = "SELECT COUNT() FROM {object}"
 POPULATED_COUNT_QUERY = "SELECT COUNT() FROM {object} WHERE {field} != null"
@@ -34,6 +35,10 @@ HIGH_RISK_PERMISSIONS = (
     "CustomizeApplication",
     "ManageProfilesPermissionsets",
 )
+VALIDATION_RULES_QUERY = "SELECT EntityDefinition.QualifiedApiName, Active FROM ValidationRule"
+
+LIMIT_WARNING_PERCENT = 80
+
 # Every profile is backed by a permission set (IsOwnedByProfile = true) and every user has a
 # PermissionSetAssignment row for it, so this one query covers profiles, permission sets and
 # permission set groups.
@@ -235,3 +240,66 @@ def _permission_source(pset: dict) -> str:
     if pset["Type"] == "Group":
         return f"Permission set group: {pset['Label']}"
     return f"Permission set: {pset['Label']}"
+
+
+def validation_rules(client: SalesforceClient) -> dict:
+    counts = {}
+    for rec in client.tooling_query(VALIDATION_RULES_QUERY):
+        name = rec["EntityDefinition"]["QualifiedApiName"]
+        row = counts.setdefault(name, {"object": name, "active": 0, "inactive": 0})
+        row["active" if rec["Active"] else "inactive"] += 1
+    return {"objects": [counts[name] for name in sorted(counts)]}
+
+
+def org_limits(client: SalesforceClient) -> dict:
+    rows = []
+    for name, entry in sorted(client.get("/limits").items()):
+        # Max is 0 for features the org doesn't have (scratch orgs on a non-Dev Hub, etc.).
+        if entry["Max"] <= 0:
+            continue
+        used = entry["Max"] - entry["Remaining"]
+        rows.append(
+            {
+                "name": name,
+                "used": used,
+                "max": entry["Max"],
+                "percent": round(100 * used / entry["Max"], 1),
+                "flagged": 100 * used >= LIMIT_WARNING_PERCENT * entry["Max"],
+            }
+        )
+    return {"limits": rows}
+
+
+def scan(
+    client: SalesforceClient,
+    config: Config,
+    *,
+    objects: list[str],
+    idle_days: int,
+    flow_days: int,
+    now: datetime,
+) -> dict:
+    checks = {
+        "fields": lambda: field_population(client, objects),
+        "users": lambda: users(client, now, idle_days),
+        "flows": lambda: flow_errors(client, flow_days),
+        "permissions": lambda: permission_sprawl(client),
+        "validation_rules": lambda: validation_rules(client),
+        "limits": lambda: org_limits(client),
+    }
+    sections = {}
+    for name, check in checks.items():
+        try:
+            sections[name] = check()
+        except SalesforceError as exc:
+            sections[name] = {"error": str(exc)}
+    return {
+        "instance_url": config.instance_url,
+        "api_version": config.api_version,
+        "scanned_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "sections": sections,
+    }
+
+
+def failed_sections(report: dict) -> list[str]:
+    return [name for name, section in report["sections"].items() if "error" in section]

@@ -139,3 +139,60 @@ def test_permission_sprawl_names_the_profile_or_permission_set_that_grants_each(
     assert users["ana.ruiz@lakeside.example.com"]["permissions"] == list(
         checks.HIGH_RISK_PERMISSIONS
     )
+
+
+def test_validation_rules_counted_per_object():
+    result = checks.validation_rules(fake_org.client())
+    assert result["objects"] == [
+        {"object": "Account", "active": 3, "inactive": 1},
+        {"object": "Lead", "active": 2, "inactive": 0},
+        {"object": "Opportunity", "active": 5, "inactive": 2},
+        {"object": "Shipment__c", "active": 1, "inactive": 0},
+    ]
+
+
+def test_limits_compute_usage_flag_at_80_percent_and_skip_zero_max():
+    limits = by_name(checks.org_limits(fake_org.client())["limits"])
+
+    assert limits["DailyApiRequests"] == {
+        "name": "DailyApiRequests",
+        "used": 2616,
+        "max": 115000,
+        "percent": 2.3,
+        "flagged": False,
+    }
+    assert limits["DataStorageMB"]["flagged"] is True
+    assert limits["DataStorageMB"]["percent"] == 84.0
+    assert "ActiveScratchOrgs" not in limits
+
+
+def test_limit_exactly_at_80_percent_is_flagged():
+    def at_threshold(request):
+        if request.url.path.endswith("/limits"):
+            return httpx.Response(200, json={"DailyApiRequests": {"Max": 1000, "Remaining": 200}})
+
+    (row,) = checks.org_limits(fake_org.client(at_threshold))["limits"]
+    assert row["flagged"] is True
+
+
+def test_scan_records_a_failing_check_and_runs_the_rest():
+    def deny_tooling(request):
+        if request.url.path.endswith("/tooling/query"):
+            body = [{"message": "Insufficient Privileges", "errorCode": "INSUFFICIENT_ACCESS"}]
+            return httpx.Response(403, json=body)
+
+    report = checks.scan(
+        fake_org.client(deny_tooling),
+        fake_org.CONFIG,
+        objects=["Lead"],
+        idle_days=90,
+        flow_days=30,
+        now=fake_org.NOW,
+    )
+
+    assert report["sections"]["validation_rules"] == {
+        "error": "INSUFFICIENT_ACCESS: Insufficient Privileges"
+    }
+    assert checks.failed_sections(report) == ["validation_rules"]
+    assert report["sections"]["limits"]["limits"]
+    assert report["scanned_at"] == "2026-12-01T09:00:00Z"

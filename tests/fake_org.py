@@ -20,6 +20,7 @@ QUERY_FIXTURES = {
     "FlowInterviewLog": "flow_interview_log.json",
     "FlowInterview": "flow_interview.json",
     "PermissionSetAssignment": "permission_set_assignments.json",
+    "ValidationRule": "validation_rules.json",
 }
 # Real orgs page at 2000 rows; the fixture splits a short result to exercise nextRecordsUrl.
 NEXT_PAGE_FIXTURES = {"01g5g00000AbCdEAAV-3": "permission_set_assignments_2.json"}
@@ -33,6 +34,9 @@ def handle(request: httpx.Request) -> httpx.Response:
     path = request.url.path
     if request.method != "GET":
         raise AssertionError(f"unexpected {request.method} {path}")
+
+    if path == "/services/data/v62.0/limits":
+        return httpx.Response(200, json=load("limits.json"))
 
     describe = re.fullmatch(r"/services/data/v62\.0/sobjects/(\w+)/describe", path)
     if describe:

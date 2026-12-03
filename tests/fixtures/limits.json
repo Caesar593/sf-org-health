@@ -1,0 +1,46 @@
+{
+  "ActiveScratchOrgs": {
+    "Max": 0,
+    "Remaining": 0
+  },
+  "DailyApiRequests": {
+    "Max": 115000,
+    "Remaining": 112384
+  },
+  "DailyAsyncApexExecutions": {
+    "Max": 250000,
+    "Remaining": 249731
+  },
+  "DailyBulkV2QueryJobs": {
+    "Max": 10000,
+    "Remaining": 10000
+  },
+  "DailyWorkflowEmails": {
+    "Max": 2000,
+    "Remaining": 1958
+  },
+  "DataStorageMB": {
+    "Max": 5120,
+    "Remaining": 819
+  },
+  "FileStorageMB": {
+    "Max": 20480,
+    "Remaining": 15020
+  },
+  "HourlyTimeBasedWorkflow": {
+    "Max": 1000,
+    "Remaining": 1000
+  },
+  "PermissionSets": {
+    "Max": 1500,
+    "Remaining": 1488,
+    "CreateCustom": {
+      "Max": 1000,
+      "Remaining": 990
+    }
+  },
+  "SingleEmail": {
+    "Max": 5000,
+    "Remaining": 4987
+  }
+}
