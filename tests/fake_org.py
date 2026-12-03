@@ -7,12 +7,14 @@ from pathlib import Path
 
 import httpx
 
+from sf_org_health import checks
 from sf_org_health.client import SalesforceClient
 from sf_org_health.config import Config
 
 FIXTURES = Path(__file__).parent / "fixtures"
 CONFIG = Config("https://lakeside-supply.my.salesforce.com", "placeholder-token", "62.0")
 NOW = datetime(2026, 12, 1, 9, 0, tzinfo=UTC)
+OBJECTS = ["Account", "Contact", "Opportunity", "Case", "Lead"]
 
 QUERY_FIXTURES = {
     "User": "users.json",
@@ -82,3 +84,8 @@ def transport(override=None) -> httpx.MockTransport:
 
 def client(override=None) -> SalesforceClient:
     return SalesforceClient(CONFIG, transport(override))
+
+
+def scan_report(override=None, objects=OBJECTS) -> dict:
+    with client(override) as sf:
+        return checks.scan(sf, CONFIG, objects=objects, idle_days=90, flow_days=30, now=NOW)

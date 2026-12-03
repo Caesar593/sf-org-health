@@ -124,7 +124,6 @@ def users(client: SalesforceClient, now: datetime, idle_days: int) -> dict:
         licenses.setdefault(user["license"], unknown)["idle"] += 1
 
     return {
-        "idle_days": idle_days,
         "active_count": len(active),
         "deactivated_count": client.count(DEACTIVATED_USERS_QUERY),
         "licenses": sorted(licenses.values(), key=lambda r: r["name"]),
@@ -155,7 +154,6 @@ def flow_errors(client: SalesforceClient, flow_days: int) -> dict:
     log = _query_if_available(client, FLOW_ERROR_LOG_QUERY.format(days=flow_days))
     interviews = _query_if_available(client, FAILED_INTERVIEWS_QUERY)
     return {
-        "flow_days": flow_days,
         "error_log": {
             "available": log is not None,
             "flows": _group_flow_errors(log or []),
@@ -297,6 +295,7 @@ def scan(
         "instance_url": config.instance_url,
         "api_version": config.api_version,
         "scanned_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "options": {"objects": objects, "idle_days": idle_days, "flow_days": flow_days},
         "sections": sections,
     }
 
