@@ -17,8 +17,12 @@ NOW = datetime(2026, 12, 1, 9, 0, tzinfo=UTC)
 QUERY_FIXTURES = {
     "User": "users.json",
     "UserLicense": "user_licenses.json",
+    "FlowInterviewLog": "flow_interview_log.json",
+    "FlowInterview": "flow_interview.json",
+    "PermissionSetAssignment": "permission_set_assignments.json",
 }
-NEXT_PAGE_FIXTURES = {}
+# Real orgs page at 2000 rows; the fixture splits a short result to exercise nextRecordsUrl.
+NEXT_PAGE_FIXTURES = {"01g5g00000AbCdEAAV-3": "permission_set_assignments_2.json"}
 
 
 def load(name):

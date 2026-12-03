@@ -1,0 +1,105 @@
+{
+  "totalSize": 6,
+  "done": true,
+  "records": [
+    {
+      "attributes": {
+        "type": "PermissionSetAssignment",
+        "url": "/services/data/v62.0/sobjects/PermissionSetAssignment/0Pa5g00000AbC04AAA"
+      },
+      "Assignee": {
+        "attributes": {
+          "type": "User",
+          "url": "/services/data/v62.0/sobjects/User/0055g00000AbC08AAA"
+        },
+        "Username": "tom.hale@lakeside.example.com",
+        "Name": "Tom Hale"
+      },
+      "PermissionSet": {
+        "attributes": {
+          "type": "PermissionSet",
+          "url": "/services/data/v62.0/sobjects/PermissionSet/0PS5g000000AbC3GAK"
+        },
+        "Name": "Report_Auditor",
+        "Label": "Report Auditor",
+        "IsOwnedByProfile": false,
+        "Profile": null,
+        "Type": "Regular",
+        "PermissionsModifyAllData": false,
+        "PermissionsViewAllData": true,
+        "PermissionsAuthorApex": false,
+        "PermissionsManageUsers": false,
+        "PermissionsCustomizeApplication": false,
+        "PermissionsManageProfilesPermissionsets": false
+      }
+    },
+    {
+      "attributes": {
+        "type": "PermissionSetAssignment",
+        "url": "/services/data/v62.0/sobjects/PermissionSetAssignment/0Pa5g00000AbC05AAA"
+      },
+      "Assignee": {
+        "attributes": {
+          "type": "User",
+          "url": "/services/data/v62.0/sobjects/User/0055g00000AbC04AAA"
+        },
+        "Username": "marcus.lee@lakeside.example.com",
+        "Name": "Marcus Lee"
+      },
+      "PermissionSet": {
+        "attributes": {
+          "type": "PermissionSet",
+          "url": "/services/data/v62.0/sobjects/PermissionSet/0PS5g000000AbC4GAK"
+        },
+        "Name": "Release_Managers",
+        "Label": "Release Managers",
+        "IsOwnedByProfile": false,
+        "Profile": null,
+        "Type": "Group",
+        "PermissionsModifyAllData": false,
+        "PermissionsViewAllData": false,
+        "PermissionsAuthorApex": true,
+        "PermissionsManageUsers": false,
+        "PermissionsCustomizeApplication": true,
+        "PermissionsManageProfilesPermissionsets": false
+      }
+    },
+    {
+      "attributes": {
+        "type": "PermissionSetAssignment",
+        "url": "/services/data/v62.0/sobjects/PermissionSetAssignment/0Pa5g00000AbC06AAA"
+      },
+      "Assignee": {
+        "attributes": {
+          "type": "User",
+          "url": "/services/data/v62.0/sobjects/User/0055g00000AbC07AAA"
+        },
+        "Username": "order.sync@lakeside.example.com",
+        "Name": "Order Sync Integration"
+      },
+      "PermissionSet": {
+        "attributes": {
+          "type": "PermissionSet",
+          "url": "/services/data/v62.0/sobjects/PermissionSet/0PS5g000000AbC5GAK"
+        },
+        "Name": "X00e5g000001AbC3AAK",
+        "Label": "00e5g000001AbC3AAK",
+        "IsOwnedByProfile": true,
+        "Profile": {
+          "attributes": {
+            "type": "Profile",
+            "url": "/services/data/v62.0/sobjects/Profile/00e5g000001AbC3AAK"
+          },
+          "Name": "Lakeside Integration"
+        },
+        "Type": "Profile",
+        "PermissionsModifyAllData": false,
+        "PermissionsViewAllData": true,
+        "PermissionsAuthorApex": false,
+        "PermissionsManageUsers": false,
+        "PermissionsCustomizeApplication": false,
+        "PermissionsManageProfilesPermissionsets": false
+      }
+    }
+  ]
+}

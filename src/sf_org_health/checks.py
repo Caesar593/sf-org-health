@@ -17,6 +17,35 @@ DEACTIVATED_USERS_QUERY = (
 )
 LICENSES_QUERY = "SELECT Name, TotalLicenses, UsedLicenses FROM UserLicense WHERE TotalLicenses > 0"
 
+FLOW_ERROR_LOG_QUERY = (
+    "SELECT FlowDeveloperName, FlowVersionNumber, InterviewStartTimestamp FROM FlowInterviewLog "
+    "WHERE InterviewStatus = 'Error' AND CreatedDate = LAST_N_DAYS:{days}"
+)
+FAILED_INTERVIEWS_QUERY = (
+    "SELECT Id, InterviewLabel, CurrentElement, InterviewStatus, CreatedDate "
+    "FROM FlowInterview WHERE InterviewStatus = 'Error'"
+)
+
+HIGH_RISK_PERMISSIONS = (
+    "ModifyAllData",
+    "ViewAllData",
+    "AuthorApex",
+    "ManageUsers",
+    "CustomizeApplication",
+    "ManageProfilesPermissionsets",
+)
+# Every profile is backed by a permission set (IsOwnedByProfile = true) and every user has a
+# PermissionSetAssignment row for it, so this one query covers profiles, permission sets and
+# permission set groups.
+PERMISSION_ASSIGNMENTS_QUERY = (
+    "SELECT Assignee.Username, Assignee.Name, PermissionSet.Name, PermissionSet.Label, "
+    "PermissionSet.IsOwnedByProfile, PermissionSet.Profile.Name, PermissionSet.Type, "
+    + ", ".join(f"PermissionSet.Permissions{p}" for p in HIGH_RISK_PERMISSIONS)
+    + " FROM PermissionSetAssignment WHERE Assignee.IsActive = true AND ("
+    + " OR ".join(f"PermissionSet.Permissions{p} = true" for p in HIGH_RISK_PERMISSIONS)
+    + ")"
+)
+
 
 def field_population(client: SalesforceClient, objects: list[str]) -> dict:
     return {"objects": [_object_population(client, name) for name in objects]}
@@ -115,3 +144,94 @@ def _user_row(record: dict) -> dict:
 def parse_datetime(value: str) -> datetime:
     """Parse a Salesforce datetime such as 2026-11-30T16:41:12.000+0000."""
     return datetime.strptime(value, "%Y-%m-%dT%H:%M:%S.%f%z")
+
+
+def flow_errors(client: SalesforceClient, flow_days: int) -> dict:
+    log = _query_if_available(client, FLOW_ERROR_LOG_QUERY.format(days=flow_days))
+    interviews = _query_if_available(client, FAILED_INTERVIEWS_QUERY)
+    return {
+        "flow_days": flow_days,
+        "error_log": {
+            "available": log is not None,
+            "flows": _group_flow_errors(log or []),
+        },
+        "failed_interviews": {
+            "available": interviews is not None,
+            "interviews": [
+                {
+                    "id": rec["Id"],
+                    "label": rec["InterviewLabel"],
+                    "current_element": rec["CurrentElement"],
+                    "created": rec["CreatedDate"],
+                }
+                for rec in interviews or []
+            ],
+        },
+    }
+
+
+def _query_if_available(client: SalesforceClient, soql: str) -> list[dict] | None:
+    """Return None when the object isn't exposed in this org instead of failing the check."""
+    try:
+        return client.query(soql)
+    except SalesforceError as exc:
+        if exc.error_code == "INVALID_TYPE":
+            return None
+        raise
+
+
+def _group_flow_errors(records: list[dict]) -> list[dict]:
+    flows = {}
+    for rec in records:
+        name = rec["FlowDeveloperName"]
+        row = flows.setdefault(name, {"flow": name, "errors": 0, "versions": [], "last_seen": ""})
+        row["errors"] += 1
+        if rec["FlowVersionNumber"] not in row["versions"]:
+            row["versions"].append(rec["FlowVersionNumber"])
+        # Same fixed format and +0000 offset on every row, so string order is time order.
+        row["last_seen"] = max(row["last_seen"], rec["InterviewStartTimestamp"] or "")
+    for row in flows.values():
+        row["versions"].sort()
+    return sorted(flows.values(), key=lambda r: (-r["errors"], r["flow"]))
+
+
+def permission_sprawl(client: SalesforceClient) -> dict:
+    holders = {p: set() for p in HIGH_RISK_PERMISSIONS}
+    granted_by = {p: set() for p in HIGH_RISK_PERMISSIONS}
+    users = {}
+    for rec in client.query(PERMISSION_ASSIGNMENTS_QUERY):
+        username, pset = rec["Assignee"]["Username"], rec["PermissionSet"]
+        source = _permission_source(pset)
+        user = users.setdefault(
+            username, {"name": rec["Assignee"]["Name"], "permissions": set(), "sources": set()}
+        )
+        user["sources"].add(source)
+        for perm in HIGH_RISK_PERMISSIONS:
+            if pset[f"Permissions{perm}"]:
+                holders[perm].add(username)
+                granted_by[perm].add(source)
+                user["permissions"].add(perm)
+
+    return {
+        "permissions": [
+            {"permission": p, "user_count": len(holders[p]), "sources": sorted(granted_by[p])}
+            for p in HIGH_RISK_PERMISSIONS
+        ],
+        "users": [
+            {
+                "username": username,
+                "name": user["name"],
+                "permissions": [p for p in HIGH_RISK_PERMISSIONS if p in user["permissions"]],
+                "sources": sorted(user["sources"]),
+            }
+            for username, user in sorted(users.items())
+        ],
+    }
+
+
+def _permission_source(pset: dict) -> str:
+    if pset["IsOwnedByProfile"]:
+        return f"Profile: {pset['Profile']['Name']}"
+    if pset["Type"] == "Group":
+        return f"Permission set group: {pset['Label']}"
+    return f"Permission set: {pset['Label']}"

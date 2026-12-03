@@ -1,3 +1,5 @@
+import httpx
+
 import fake_org
 from sf_org_health import checks
 
@@ -77,3 +79,63 @@ def test_users_groups_idle_users_by_license_next_to_seats():
 def test_idle_days_moves_the_cutoff():
     result = checks.users(fake_org.client(), fake_org.NOW, idle_days=365)
     assert {u["last_login"] for u in result["idle_users"]} == {None}
+
+
+def test_flow_errors_are_grouped_by_flow():
+    result = checks.flow_errors(fake_org.client(), flow_days=30)
+
+    assert result["error_log"] == {
+        "available": True,
+        "flows": [
+            {
+                "flow": "Order_Sync_After_Save",
+                "errors": 4,
+                "versions": [6, 7],
+                "last_seen": "2026-11-28T14:02:11.000+0000",
+            },
+            {
+                "flow": "Lead_Assignment_Router",
+                "errors": 1,
+                "versions": [3],
+                "last_seen": "2026-11-14T13:01:48.000+0000",
+            },
+        ],
+    }
+    assert result["failed_interviews"]["interviews"][0]["current_element"] == "Send_Reminder_Email"
+
+
+def test_unavailable_flow_interview_log_does_not_fail_the_check():
+    def no_log_object(request):
+        if "FROM FlowInterviewLog" in request.url.params.get("q", ""):
+            body = [
+                {
+                    "message": "sObject type 'FlowInterviewLog' is not supported.",
+                    "errorCode": "INVALID_TYPE",
+                }
+            ]
+            return httpx.Response(400, json=body)
+
+    result = checks.flow_errors(fake_org.client(no_log_object), flow_days=30)
+
+    assert result["error_log"] == {"available": False, "flows": []}
+    assert result["failed_interviews"]["available"] is True
+
+
+def test_permission_sprawl_names_the_profile_or_permission_set_that_grants_each():
+    result = checks.permission_sprawl(fake_org.client())
+
+    modify_all = by_name(result["permissions"], "permission")["ModifyAllData"]
+    assert modify_all == {
+        "permission": "ModifyAllData",
+        "user_count": 3,
+        "sources": ["Permission set: Data Steward", "Profile: System Administrator"],
+    }
+    author_apex = by_name(result["permissions"], "permission")["AuthorApex"]
+    assert "Permission set group: Release Managers" in author_apex["sources"]
+
+    users = by_name(result["users"], "username")
+    assert len(users) == 6  # both pages of PermissionSetAssignment
+    assert users["tom.hale@lakeside.example.com"]["permissions"] == ["ViewAllData"]
+    assert users["ana.ruiz@lakeside.example.com"]["permissions"] == list(
+        checks.HIGH_RISK_PERMISSIONS
+    )

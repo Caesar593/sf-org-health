@@ -1,0 +1,112 @@
+{
+  "totalSize": 6,
+  "done": false,
+  "nextRecordsUrl": "/services/data/v62.0/query/01g5g00000AbCdEAAV-3",
+  "records": [
+    {
+      "attributes": {
+        "type": "PermissionSetAssignment",
+        "url": "/services/data/v62.0/sobjects/PermissionSetAssignment/0Pa5g00000AbC01AAA"
+      },
+      "Assignee": {
+        "attributes": {
+          "type": "User",
+          "url": "/services/data/v62.0/sobjects/User/0055g00000AbC01AAA"
+        },
+        "Username": "ana.ruiz@lakeside.example.com",
+        "Name": "Ana Ruiz"
+      },
+      "PermissionSet": {
+        "attributes": {
+          "type": "PermissionSet",
+          "url": "/services/data/v62.0/sobjects/PermissionSet/0PS5g000000AbC1GAK"
+        },
+        "Name": "X00e5g000001AbC1AAK",
+        "Label": "00e5g000001AbC1AAK",
+        "IsOwnedByProfile": true,
+        "Profile": {
+          "attributes": {
+            "type": "Profile",
+            "url": "/services/data/v62.0/sobjects/Profile/00e5g000001AbC1AAK"
+          },
+          "Name": "System Administrator"
+        },
+        "Type": "Profile",
+        "PermissionsModifyAllData": true,
+        "PermissionsViewAllData": true,
+        "PermissionsAuthorApex": true,
+        "PermissionsManageUsers": true,
+        "PermissionsCustomizeApplication": true,
+        "PermissionsManageProfilesPermissionsets": true
+      }
+    },
+    {
+      "attributes": {
+        "type": "PermissionSetAssignment",
+        "url": "/services/data/v62.0/sobjects/PermissionSetAssignment/0Pa5g00000AbC02AAA"
+      },
+      "Assignee": {
+        "attributes": {
+          "type": "User",
+          "url": "/services/data/v62.0/sobjects/User/0055g00000AbC02AAA"
+        },
+        "Username": "ben.okafor@lakeside.example.com",
+        "Name": "Ben Okafor"
+      },
+      "PermissionSet": {
+        "attributes": {
+          "type": "PermissionSet",
+          "url": "/services/data/v62.0/sobjects/PermissionSet/0PS5g000000AbC1GAK"
+        },
+        "Name": "X00e5g000001AbC1AAK",
+        "Label": "00e5g000001AbC1AAK",
+        "IsOwnedByProfile": true,
+        "Profile": {
+          "attributes": {
+            "type": "Profile",
+            "url": "/services/data/v62.0/sobjects/Profile/00e5g000001AbC1AAK"
+          },
+          "Name": "System Administrator"
+        },
+        "Type": "Profile",
+        "PermissionsModifyAllData": true,
+        "PermissionsViewAllData": true,
+        "PermissionsAuthorApex": true,
+        "PermissionsManageUsers": true,
+        "PermissionsCustomizeApplication": true,
+        "PermissionsManageProfilesPermissionsets": true
+      }
+    },
+    {
+      "attributes": {
+        "type": "PermissionSetAssignment",
+        "url": "/services/data/v62.0/sobjects/PermissionSetAssignment/0Pa5g00000AbC03AAA"
+      },
+      "Assignee": {
+        "attributes": {
+          "type": "User",
+          "url": "/services/data/v62.0/sobjects/User/0055g00000AbC03AAA"
+        },
+        "Username": "priya.nair@lakeside.example.com",
+        "Name": "Priya Nair"
+      },
+      "PermissionSet": {
+        "attributes": {
+          "type": "PermissionSet",
+          "url": "/services/data/v62.0/sobjects/PermissionSet/0PS5g000000AbC2GAK"
+        },
+        "Name": "Data_Steward",
+        "Label": "Data Steward",
+        "IsOwnedByProfile": false,
+        "Profile": null,
+        "Type": "Regular",
+        "PermissionsModifyAllData": true,
+        "PermissionsViewAllData": true,
+        "PermissionsAuthorApex": false,
+        "PermissionsManageUsers": false,
+        "PermissionsCustomizeApplication": false,
+        "PermissionsManageProfilesPermissionsets": false
+      }
+    }
+  ]
+}

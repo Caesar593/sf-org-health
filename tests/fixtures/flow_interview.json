@@ -1,0 +1,17 @@
+{
+  "totalSize": 1,
+  "done": true,
+  "records": [
+    {
+      "attributes": {
+        "type": "FlowInterview",
+        "url": "/services/data/v62.0/sobjects/FlowInterview/0Fo5g00000AbC01AAA"
+      },
+      "Id": "0Fo5g00000AbC01AAA",
+      "InterviewLabel": "Quote Approval Reminder 11/20/2026 2:14 PM",
+      "CurrentElement": "Send_Reminder_Email",
+      "InterviewStatus": "Error",
+      "CreatedDate": "2026-11-20T22:14:09.000+0000"
+    }
+  ]
+}
