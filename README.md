@@ -239,36 +239,6 @@ profiles, permission sets and permission set groups.
   API calls.
 - Entries with a max of 0 (features the org doesn't have) are left out.
 
-## Unverified against a live org
-
-The tests run against recorded-style fixtures, not a real org. These are the assumptions I'm
-least sure of:
-
-- `Profile.UserLicense.Name` as a relationship path from `User`.
-- `FlowInterviewLog`: whether an org without usage collection returns `INVALID_TYPE` or just no
-  rows.
-- `FlowInterview`: which errored interviews are kept as records.
-- `PermissionSet.Type = 'Group'` for permission set group assignments, and what `Label` holds
-  for the aggregate permission set behind a group (it may not be the group's own label).
-- The Tooling API accepting `ValidationRule` with `EntityDefinition.QualifiedApiName` and no
-  `WHERE` clause.
-- Whether geolocation and address custom fields come back as filterable in describe.
-- The permissions needed for `FlowInterview`, `FlowInterviewLog` and `/limits`.
-- `sf org display --json` returning `accessToken`. Some CLI versions may warn about or change how
-  the token is shown.
-
-## Development
-
-```sh
-pip install -e ".[dev]"
-ruff check .
-ruff format --check .
-pytest -q
-```
-
-Tests run offline. `tests/fake_org.py` serves the JSON in `tests/fixtures` through
-`httpx.MockTransport`.
-
 ## License
 
 MIT. See [LICENSE](LICENSE).
