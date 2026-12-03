@@ -3,6 +3,8 @@
 import json
 from html import escape
 
+from .checks import LIMIT_WARNING_PERCENT
+
 FIELD_NAMES_SHOWN = 3
 FLOWS_SHOWN = 5
 
@@ -30,7 +32,11 @@ def console_summary(report: dict) -> str:
         (f"Flow errors (last {options['flow_days']} days)", sections["flows"], _console_flows),
         ("High-risk permissions (active users)", sections["permissions"], _console_permissions),
         ("Validation rules", sections["validation_rules"], _console_validation_rules),
-        ("Limits (flagged at 80% used)", sections["limits"], _console_limits),
+        (
+            f"Limits (flagged at {LIMIT_WARNING_PERCENT}% used)",
+            sections["limits"],
+            _console_limits,
+        ),
     ]
     for title, section, render in parts:
         lines += ["", title]
@@ -75,13 +81,12 @@ def _console_users(section):
     ]
     for lic in section["licenses"]:
         if lic["idle"]:
-            seats = "seats unknown" if lic["total"] is None else _seats(lic)
+            if lic["total"] is None:
+                seats = "seats unknown"
+            else:
+                seats = f"{lic['used']:,} of {lic['total']:,} seats used"
             lines.append(f"{lic['name']}: {lic['idle']} idle, {seats}")
     return lines
-
-
-def _seats(lic):
-    return f"{lic['used']:,} of {lic['total']:,} seats used"
 
 
 def _console_flows(section):
@@ -323,7 +328,7 @@ def _html_limits(section):
             lim["used"],
             lim["max"],
             lim["percent"],
-            "80% or more" if lim["flagged"] else "",
+            f"{LIMIT_WARNING_PERCENT}% or more" if lim["flagged"] else "",
         ]
         for lim in section["limits"]
     ]

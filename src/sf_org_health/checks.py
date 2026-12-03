@@ -35,10 +35,6 @@ HIGH_RISK_PERMISSIONS = (
     "CustomizeApplication",
     "ManageProfilesPermissionsets",
 )
-VALIDATION_RULES_QUERY = "SELECT EntityDefinition.QualifiedApiName, Active FROM ValidationRule"
-
-LIMIT_WARNING_PERCENT = 80
-
 # Every profile is backed by a permission set (IsOwnedByProfile = true) and every user has a
 # PermissionSetAssignment row for it, so this one query covers profiles, permission sets and
 # permission set groups.
@@ -50,6 +46,10 @@ PERMISSION_ASSIGNMENTS_QUERY = (
     + " OR ".join(f"PermissionSet.Permissions{p} = true" for p in HIGH_RISK_PERMISSIONS)
     + ")"
 )
+
+VALIDATION_RULES_QUERY = "SELECT EntityDefinition.QualifiedApiName, Active FROM ValidationRule"
+
+LIMIT_WARNING_PERCENT = 80
 
 
 def field_population(client: SalesforceClient, objects: list[str]) -> dict:
@@ -132,7 +132,7 @@ def users(client: SalesforceClient, now: datetime, idle_days: int) -> dict:
 
 
 def _is_idle(last_login: str | None, cutoff: datetime) -> bool:
-    return last_login is None or parse_datetime(last_login) < cutoff
+    return last_login is None or _parse_datetime(last_login) < cutoff
 
 
 def _user_row(record: dict) -> dict:
@@ -145,7 +145,7 @@ def _user_row(record: dict) -> dict:
     }
 
 
-def parse_datetime(value: str) -> datetime:
+def _parse_datetime(value: str) -> datetime:
     """Parse a Salesforce datetime such as 2026-11-30T16:41:12.000+0000."""
     return datetime.strptime(value, "%Y-%m-%dT%H:%M:%S.%f%z")
 
