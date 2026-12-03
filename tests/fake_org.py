@@ -14,7 +14,10 @@ FIXTURES = Path(__file__).parent / "fixtures"
 CONFIG = Config("https://lakeside-supply.my.salesforce.com", "placeholder-token", "62.0")
 NOW = datetime(2026, 12, 1, 9, 0, tzinfo=UTC)
 
-QUERY_FIXTURES = {}
+QUERY_FIXTURES = {
+    "User": "users.json",
+    "UserLicense": "user_licenses.json",
+}
 NEXT_PAGE_FIXTURES = {}
 
 

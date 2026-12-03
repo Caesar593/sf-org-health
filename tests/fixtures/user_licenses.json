@@ -1,0 +1,33 @@
+{
+  "totalSize": 3,
+  "done": true,
+  "records": [
+    {
+      "attributes": {
+        "type": "UserLicense",
+        "url": "/services/data/v62.0/sobjects/UserLicense/1005g000000AbC1AAG"
+      },
+      "Name": "Salesforce",
+      "TotalLicenses": 10,
+      "UsedLicenses": 8
+    },
+    {
+      "attributes": {
+        "type": "UserLicense",
+        "url": "/services/data/v62.0/sobjects/UserLicense/1005g000000AbC2AAG"
+      },
+      "Name": "Salesforce Platform",
+      "TotalLicenses": 5,
+      "UsedLicenses": 3
+    },
+    {
+      "attributes": {
+        "type": "UserLicense",
+        "url": "/services/data/v62.0/sobjects/UserLicense/1005g000000AbC3AAG"
+      },
+      "Name": "Chatter Free",
+      "TotalLicenses": 5000,
+      "UsedLicenses": 0
+    }
+  ]
+}

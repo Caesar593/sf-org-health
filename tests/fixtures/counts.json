@@ -22,5 +22,6 @@
   },
   "SELECT COUNT() FROM Case": 0,
   "SELECT COUNT() FROM Lead": 912,
-  "SELECT COUNT() FROM Lead WHERE Lead_Source_Detail__c != null": 640
+  "SELECT COUNT() FROM Lead WHERE Lead_Source_Detail__c != null": 640,
+  "SELECT COUNT() FROM User WHERE IsActive = false AND UserType = 'Standard'": 23
 }

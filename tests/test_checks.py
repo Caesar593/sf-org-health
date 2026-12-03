@@ -56,3 +56,24 @@ def test_missing_object_records_error_and_later_objects_still_run():
         "error": "NOT_FOUND: The requested resource does not exist",
     }
     assert lead["fields"][0]["populated"] == 640
+
+
+def test_users_groups_idle_users_by_license_next_to_seats():
+    result = checks.users(fake_org.client(), fake_org.NOW, idle_days=90)
+
+    assert result["active_count"] == 11
+    assert result["deactivated_count"] == 23
+    assert result["licenses"] == [
+        {"name": "Chatter Free", "used": 0, "total": 5000, "idle": 0},
+        {"name": "Salesforce", "used": 8, "total": 10, "idle": 3},
+        {"name": "Salesforce Platform", "used": 3, "total": 5, "idle": 2},
+    ]
+    idle = [u["username"] for u in result["idle_users"]]
+    assert idle[0] == "order.sync@lakeside.example.com"  # never logged in sorts first
+    assert "dana.whitfield@lakeside.example.com" in idle
+    assert "ana.ruiz@lakeside.example.com" not in idle
+
+
+def test_idle_days_moves_the_cutoff():
+    result = checks.users(fake_org.client(), fake_org.NOW, idle_days=365)
+    assert {u["last_login"] for u in result["idle_users"]} == {None}
